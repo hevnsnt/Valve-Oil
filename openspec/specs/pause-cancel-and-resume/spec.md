@@ -397,6 +397,21 @@ With a USB Box, Valve Oil SHALL ignore QIDI's distance-based runout (`AUTO_RELOA
 - **WHEN** Klipper starts with `auto_reload_detect` on and `vo_box_runout` unsaved
 - **THEN** `vo_box_runout` is saved as `type_color` and `auto_reload_detect` stays on
 
+### Requirement: A stuck Box tail pauses the print
+When the extruder has moved 2000 mm on the same tool and slot since the printing Box slot's inlet sensor cleared, and the toolhead sensor, switched on, still sees filament, Valve Oil SHALL pause the print as for a tangled spool of that slot. Filament back at the inlet, a toolhead sensor that clears or is switched off, another tool or slot, and the print's end SHALL start the count over.
+
+#### Scenario: The tail stops short of the toolhead
+- **WHEN** the printing Box slot's inlet clears and the extruder then moves 2000 mm on that tool and slot while the toolhead sensor still sees filament
+- **THEN** the print pauses as for a tangled spool of that slot, and the console says the slot ran out and its last filament stopped short of the toolhead
+
+#### Scenario: A tail still on its way
+- **WHEN** the printing slot's inlet clears and the extruder moves 1500 mm, or the slot is refilled at its inlet partway
+- **THEN** the print carries on
+
+#### Scenario: The toolhead sensor is off
+- **WHEN** the same happens with the toolhead filament sensor switched off
+- **THEN** the print carries on without pausing
+
 ### Requirement: When a runout doesn't continue by itself
 A continue without the operator SHALL be tried once per runout. The print SHALL stay paused, with the pause alert and the slots offered, and `vo_box_runout_continue`'s error SHALL say why, when the filament that ran out has no type, no slot qualifies, or the picked slot doesn't load. After QIDI's own reload failed, or after an external spool runout, it SHALL NOT be tried.
 
@@ -490,7 +505,7 @@ The finished print light SHALL go back to the status light, with the colors `VO_
 - **THEN** the light shows QIDI's status light
 
 ### Requirement: Continue after a tangled Box spool
-When QIDI's USB Box code pauses a print because the Box can't feed the printing slot (`QDE_004_013`), Valve Oil SHALL treat the pause as a runout of the tool's slot, reported as tangled, with the same automatic continue and choices except the external spool. Continuing SHALL first unload the tangled slot and SHALL load the chosen slot only when the toolhead and hub sensors then read clear.
+When QIDI's USB Box code pauses a print because the Box can't feed the printing slot (`QDE_004_013`), or Valve Oil pauses it because the printing slot's tail stopped short of the toolhead, Valve Oil SHALL treat the pause as a runout of the tool's slot, reported as tangled, with the same automatic continue and choices except the external spool. Continuing SHALL first unload the tangled slot and SHALL load the chosen slot only when the toolhead and hub sensors then read clear.
 
 #### Scenario: Same type takes over
 - **WHEN** 1A's PETG spool stops turning with `type`, QIDI's Box code pauses the print, and 1B holds PETG
@@ -505,7 +520,7 @@ When QIDI's USB Box code pauses a print because the Box can't feed the printing 
 - **THEN** nothing else loads, the tool keeps 1A, and the runout card says 1A didn't unload
 
 ### Requirement: Tangled Box slots
-A Box slot QIDI's Box code paused a print for SHALL be saved as Tangled in `vo_box_tangled`, across restarts, until `VO_BOX_TANGLE_CLEAR SLOT=<n>` clears it or the print resumes from it. A Tangled slot SHALL NOT be offered or picked after a runout, offered as a backup, or loaded with `LOAD_FILAMENT_CONTROL`, and SHALL eject as before.
+A Box slot a print paused for as tangled SHALL be saved as Tangled in `vo_box_tangled`, across restarts, until `VO_BOX_TANGLE_CLEAR SLOT=<n>` clears it or the print resumes from it. A Tangled slot SHALL NOT be offered or picked after a runout, offered as a backup, or loaded with `LOAD_FILAMENT_CONTROL`, and SHALL eject as before.
 
 #### Scenario: Freed by hand
 - **WHEN** the operator frees 1A's filament during the pause and resumes

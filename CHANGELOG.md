@@ -1,5 +1,8 @@
 # Changelog
 
+## 26.12.19.1
+- When a QIDI Box spool runs out and its last filament stops short of the toolhead, the print now pauses instead of printing on with nothing coming out. Once the slot's Box sensor no longer sees filament, the end of it should reach the toolhead sensor within about 1.3 m of printing. If the print has used 2 m since and the toolhead sensor still sees filament, the end is caught in the Box or the tube, or the extruder is chewing it. The print pauses as for a [tangled spool](docs/qidi-box.md#when-a-spool-is-tangled): the slot is marked **Tangled**, and backups or **When a spool runs out** carry on from another slot once it unloads. Before, a print could run on for hours with nothing coming out ([#463](https://github.com/thelegendtubaguy/Valve-Oil/issues/463)).
+
 ## 26.12.18.1
 - Valve Oil UI and the VO screen are now in Simplified Chinese too. Pick **简体中文** in Valve Oil UI's **Settings → General → Language** or the VO screen's **Settings → Screen → Language**.
 - On the QIDI Q2 and Q2C, a QIDI Box filament change no longer pauses with `QDE_004_013` (Detected wrapping filament) or stalls the new filament in the extruder soon after the print carries on. After the change, the Box stopped feeding the new slot. Valve Oil now ends the change as QIDI's own G-code does, so the Box feeds the new filament as the extruder takes it. Files already sliced with Valve Oil's G-code are fixed too, with nothing new to copy into the slicer.

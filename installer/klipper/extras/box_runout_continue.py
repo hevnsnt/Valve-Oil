@@ -109,6 +109,22 @@
 # freed its filament. A Tangled slot is treated as one that ran out: it isn't
 # offered or picked, a Box load of it is refused, and it ejects as usual.
 #
+# A tail that stops short of the toolhead: once the printing slot's inlet
+# sensor clears, the extruder pulls the rest of that filament through the
+# Box and its tube until the tail passes the toolhead sensor, about 1130 mm
+# on a Plus 5 (285 mm to the hub, 845 mm on to the sensor) and about 1300 mm
+# on a Max 4. A tail that catches in the Box or the tube, or an extruder that
+# chews the filament, leaves the toolhead sensor reading filament while the
+# print goes on extruding nothing (issue #463, Max 4: 84 minutes). When the
+# extruder has moved STUCK_TAIL_LENGTH since the inlet cleared and the
+# toolhead sensor still sees filament, the print pauses, and the pause is a
+# tangle of that slot: the slot is marked Tangled, and the backup order or the
+# runout setting continues the print once the slot unloads. The extruder's
+# travel counts only while the print runs on the same tool and slot; filament
+# back at the inlet, a cleared toolhead sensor, another tool or slot, or the
+# print's end starts it over. A toolhead sensor switched off pauses nothing,
+# as for a runout.
+#
 # A Box load during any paused print (LOAD_FILAMENT_CONTROL of a Box slot,
 # from the Box card) moves the running tool to the slot it loaded, as picking
 # it after a runout does. QIDI's resume would otherwise unload it and load the
@@ -144,6 +160,11 @@ TANGLE_PAUSE_WITHIN = 60.
 # The sub status of a plain Box runout, the one an automatic continue follows.
 BOX_RUNOUT = "box_filament_exhausted"
 WATCH_TIME = 1.0
+# How far the extruder moves after the printing slot's inlet clears before a
+# tail still at the toolhead counts as stuck, in mm: past the longest path
+# from a slot's inlet to the toolhead sensor (about 1300 mm on a Max 4), with
+# room for filament the extruder slips on.
+STUCK_TAIL_LENGTH = 2000.
 LOAD_RETRY = "gcode_macro _VO_START_LOAD_RETRY"
 # The external spool's load steps that wait for filament.
 WAIT_STEPS = ("EXT_BITE", "EXT_LOAD")
@@ -240,6 +261,9 @@ class BoxRunoutContinue:
         # The last backup candidates, and what they were computed from.
         self.candidates_key = None
         self.candidates = {}
+        # (tool, slot, extruder position) from when the printing slot's inlet
+        # read clear with filament still at the toolhead, else None.
+        self.tail = None
         self.gcode.register_command(
             "VO_BOX_BACKUPS", self.cmd_VO_BOX_BACKUPS,
             desc="Set the backup slots for SLOT in ORDER, or ORDER=clear")
@@ -296,6 +320,10 @@ class BoxRunoutContinue:
             # vo-actor: Klipper start with a QIDI Box; only saves the runout
             # setting.
             self.reactor.register_callback(self._adopt_setting)
+            # vo-actor: a stuck tail's pause; only while a print runs on a
+            # Box slot whose inlet is clear, and the pause is a tangle's.
+            self.reactor.register_timer(self._watch_tail,
+                                        self._now() + WATCH_TIME)
 
     def cmd_AUTO_RELOAD_FUNC(self, gcmd):
         # QIDI's distance-based runout. The toolhead sensor takes it instead.
@@ -410,6 +438,92 @@ class BoxRunoutContinue:
         self.tangle_seen = (tool, slot, self._now())
         logging.info("vo_box_runout_continue: QIDI reported %s tangled",
                      slot_label(slot))
+
+    def _watch_tail(self, eventtime):
+        try:
+            self._check_tail()
+        except Exception:
+            self.tail = None
+            logging.exception("vo_box_runout_continue: the tail check failed")
+        return eventtime + WATCH_TIME
+
+    def _check_tail(self):
+        state = None
+        if self.print_stats is not None:
+            state = self.print_stats.get_status(self._now()).get("state")
+        if state != "printing":
+            if state != "paused":
+                self.tail = None
+            return
+        # A tangle QIDI reported moments ago pauses next; an older report
+        # that no pause followed doesn't hold the watch off.
+        seen = self.tangle_seen
+        if self._paused() or self.continuing is not None or (
+                seen is not None
+                and self._now() - seen[2] <= TANGLE_PAUSE_WITHIN):
+            return
+        tool = self.tool()
+        count = self.box_count()
+        slot = None if tool is None else self.tool_slot(tool)
+        if slot is None or not count or slot >= count * 4 \
+                or self.inlet_filament(slot) is not False \
+                or not self._toolhead_watched():
+            self.tail = None
+            return
+        position = self._extruder_position()
+        if position is None:
+            return
+        if self.tail is None or self.tail[:2] != (tool, slot):
+            self.tail = (tool, slot, position)
+            logging.info("vo_box_runout_continue: %s's inlet is clear;"
+                         " watching for its tail at the toolhead",
+                         slot_label(slot))
+            return
+        moved = position - self.tail[2]
+        if moved < STUCK_TAIL_LENGTH:
+            return
+        self.tail = None
+        label = slot_label(slot)
+        logging.info("vo_box_runout_continue: %s's tail is stuck: the"
+                     " extruder moved %.0f mm since its inlet cleared and the"
+                     " toolhead sensor still sees filament", label, moved)
+        self.tangle_seen = (tool, slot, self._now())
+        # vo-actor: a stuck tail's pause; only while the print still runs
+        # on that tool and slot.
+        self.reactor.register_callback(
+            lambda eventtime: self._pause_stuck(tool, slot, moved))
+
+    def _pause_stuck(self, tool, slot, moved):
+        state = self._status("print_stats", self._now()).get("state")
+        if state != "printing" or self._paused() or self.tool() != tool \
+                or self.tool_slot(tool) != slot:
+            self.tangle_seen = None
+            return
+        self.gcode.respond_info(
+            "%s ran out, but its last filament stopped short of the toolhead:"
+            " the print has used %.0f mm since. Pausing the print."
+            % (slot_label(slot), moved))
+        try:
+            self.gcode.run_script("PAUSE")
+        except Exception:
+            self.tangle_seen = None
+            logging.exception("vo_box_runout_continue: pausing for %s's"
+                              " stuck tail failed", slot_label(slot))
+
+    def _toolhead_watched(self):
+        """Whether the toolhead sensor is on and sees filament."""
+        sensor = self.printer.lookup_object(SENSOR, None)
+        helper = getattr(sensor, "runout_helper", None)
+        if helper is None or not getattr(helper, "sensor_enabled", True):
+            return False
+        return bool(getattr(helper, "filament_present", False))
+
+    def _extruder_position(self):
+        toolhead = self.printer.lookup_object("toolhead", None)
+        try:
+            return float(toolhead.get_position()[3])
+        except Exception:
+            return None
 
     def _auto_continue(self, pause):
         self._run("_VO_RUNOUT_AUTO_CONTINUE PAUSE_ID=%d" % pause)

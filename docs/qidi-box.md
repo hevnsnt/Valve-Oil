@@ -486,6 +486,8 @@ Same type means PLA for PLA, whatever the filament's name or brand. PLA-CF, PLA+
 
 When the Box sees the end of a spool, the print carries on with the filament still in the tube. Once the toolhead sensor no longer sees filament, the print pauses, loads the slot it picked at the waste chute, and carries on, with no pause alert. With the toolhead filament sensor turned off, nothing pauses and the print carries on without filament. If the print changes tool before the toolhead runs out, see [A slot that runs out during a tool change](#a-slot-that-runs-out-during-a-tool-change).
 
+The end of the filament reaches the toolhead sensor within about 1.3 m of printing after the Box sensor runs out. If the print has used 2 m since and the toolhead sensor still sees filament, the end is stuck: caught in the Box or the tube, or chewed by the extruder. The print then pauses as for a [tangled spool](#when-a-spool-is-tangled), and the console says the slot's last filament stopped short of the toolhead.
+
 The print pauses and calls you, with the list of slots, when:
 
 - The setting is **Pause** and the slot has no backups.
@@ -499,7 +501,7 @@ When the external spool runs out during a print, the print pauses. Load the exte
 
 ### When a spool is tangled
 
-When a spool won't turn, because its filament is wrapped or something caught the spool, the Box can't feed it. QIDI's firmware then pauses the print with `QDE_004_013`, with the filament still loaded. Valve Oil treats this like a runout of that slot, and the print card says the Box couldn't feed it:
+When a spool won't turn, because its filament is wrapped or something caught the spool, the Box can't feed it. QIDI's firmware then pauses the print with `QDE_004_013`, with the filament still loaded. Valve Oil pauses the same way when a spool's [last filament stops short of the toolhead](#when-a-spool-runs-out). Valve Oil treats this like a runout of that slot, and the print card says the Box couldn't feed it:
 
 - With [backups](#choosing-backups) or **When a spool runs out** set to carry on, the printer unloads the tangled slot, loads the next one, and carries on by itself.
 - Otherwise, the print card lists the slots it can continue from, as after a runout. The external spool isn't listed, since the tangled filament is still in the toolhead.
