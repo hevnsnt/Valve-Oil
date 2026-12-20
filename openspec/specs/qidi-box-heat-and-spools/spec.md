@@ -406,7 +406,7 @@ The warning level SHALL be the saved variable `vo_box_humidity_threshold` from 1
 - **THEN** the warning is gone
 
 ### Requirement: Drying a QIDI Box's filament
-Between prints, Valve Oil configuration SHALL dry one USB QIDI Box's filament only once the touchscreen confirms it. It SHALL unload the Box's slot loaded at the toolhead, eject each slot with filament in turn, wait for the operator to secure the filament ends, then heat the Box as timed heat at the lowest drying temperature of those slots' filaments, for at most their longest drying time. After 2 hours it SHALL stop once the Box air has held no more water than the room's air did when drying started for 30 minutes.
+Between prints, Valve Oil configuration SHALL dry one USB QIDI Box's filament only once the touchscreen confirms it. It SHALL unload the Box's slot loaded at the toolhead, eject each slot with filament in turn, wait for the operator to secure the filament ends, then heat the Box as timed heat at the lowest drying temperature of those slots' filaments, for at most their longest drying time. After 2 hours it SHALL stop once its air has held no more water than the room's did for 30 minutes.
 
 #### Scenario: Asked for from either UI
 - **WHEN** Valve Oil UI or the VO screen asks to dry Box 1 between prints
