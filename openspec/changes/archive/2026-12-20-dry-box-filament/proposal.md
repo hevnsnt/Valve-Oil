@@ -9,7 +9,7 @@ Valve Oil warns when a Box is too humid for its filament and says to dry it, but
 - A dry of one USB Box's filament, asked for from Valve Oil UI or the VO screen, with every step on the touchscreen.
 - On confirm, refused during a print, the Box's slot loaded at the toolhead unloads and every slot with filament ejects, one at a time, through the Box's own unload and eject. A failed step stops the dry with the slot and the reason, and nothing heats.
 - The touchscreen asks the operator to secure each filament end, then the Box heats through Valve Oil's timed Box heat, so every screen shows it drying and its empty slots turn their spools.
-- The temperature is the lowest Box drying temperature of the slots' filaments in the filament library, and the time cap the longest Box drying time. The dry lasts at least 2 hours, then stops once the Box humidity has fallen less than 1 point in 30 minutes.
+- The temperature is the lowest Box drying temperature of the slots' filaments in the filament library, and the time cap the longest Box drying time. The dry lasts at least 2 hours, then stops once the Box air has held no more water than the room's air did when drying started for 30 minutes. Relative humidity alone falls as the Box warms, and a stop on it flattening ended a Plus 5 dry at 2 hours while the spools still gave off water.
 - When it ends, the touchscreen lists the slots to feed back in and ticks each off as its inlet sees filament.
 - A cancel at any step turns the heat off. A Klipper restart ends the dry with the heat off.
 

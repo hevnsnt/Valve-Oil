@@ -89,7 +89,7 @@ pub struct DrySlot {
 /// Why drying ended (`ended`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ended {
-    /// The humidity stopped falling.
+    /// The Box air was back to the room's water: the filament stopped giving off moisture.
     Humidity,
     /// The time cap.
     Time,

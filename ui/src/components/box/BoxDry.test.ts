@@ -105,7 +105,7 @@ describe('the strip', () => {
 
   it('says why drying ended, how long, the humidity, and the slots to feed back, with Dismiss', async () => {
     const c = strip({ ...IDLE, state: 'done', box: 1, temperature: 50, max_hours: 8, elapsed: 9_000, humidity: 22.5, humidity_start: 44, ended: 'humidity', slots: [{ ...A, state: 'fed' }, { ...C, state: 'ejected' }] })
-    expect(text(c)).toContain('Drying finished because the humidity stopped dropping')
+    expect(text(c)).toContain('Drying finished because the filament stopped giving off moisture')
     expect(text(c)).toContain('Dried 2 h 30 m, humidity 44% to 22.5%')
     expect(text(c)).toContain('Push each filament back into its slot.')
     expect(pills(c)).toEqual(['1A Back in', '1C Ejected'])

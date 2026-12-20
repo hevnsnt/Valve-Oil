@@ -869,7 +869,7 @@ pub fn text(language: Language, source: &str) -> &str {
         "Drying finished" => "Сушка завершена",
         "Drying stopped" => "Сушка остановлена",
         "Secure each filament end so the spool can’t unwind." => "Закрепите конец каждого филамента, чтобы катушка не размоталась.",
-        "Stops once the humidity stops dropping, after at least 2 hours." => "Останавливается, когда влажность перестаёт падать, но не раньше чем через 2 часа.",
+        "Stops once the filament stops giving off moisture, after at least 2 hours." => "Останавливается, когда филамент перестаёт отдавать влагу, но не раньше чем через 2 часа.",
         "Push each filament back into its slot. Each is ticked once the Box takes it." => "Вставьте каждый филамент обратно в его слот. Отметка появится, когда Box его захватит.",
         _ => source,
     }
@@ -1645,7 +1645,7 @@ fn hungarian(source: &str) -> &str {
         "Drying finished" => "Szárítás kész",
         "Drying stopped" => "A szárítás leállt",
         "Secure each filament end so the spool can’t unwind." => "Rögzítsd minden szál végét, hogy a tekercs ne tekeredjen le.",
-        "Stops once the humidity stops dropping, after at least 2 hours." => "Leáll, amikor a páratartalom már nem csökken, de legalább 2 óra után.",
+        "Stops once the filament stops giving off moisture, after at least 2 hours." => "Leáll, amikor a szál már nem ad le nedvességet, de legalább 2 óra után.",
         "Push each filament back into its slot. Each is ticked once the Box takes it." => "Told vissza minden szálat a helyére. A pipa akkor jelenik meg, amikor a Box behúzta.",
         _ => source,
     }

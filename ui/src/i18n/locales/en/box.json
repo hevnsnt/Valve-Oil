@@ -419,7 +419,7 @@
     "humidity_from": "Humidity {{now}}%, from {{start}}%",
     "humidity": "Humidity {{now}}%",
     "ended": {
-      "humidity": "Drying finished because the humidity stopped dropping",
+      "humidity": "Drying finished because the filament stopped giving off moisture",
       "time": "Drying finished at its time limit",
       "heater": "Drying stopped because the Box heater was turned off"
     },

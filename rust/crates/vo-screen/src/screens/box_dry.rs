@@ -124,7 +124,7 @@ fn subtitle(phase: Phase) -> &'static str {
 }
 
 pub const SECURE: &str = "Secure each filament end so the spool can’t unwind.";
-pub const STOPS: &str = "Stops once the humidity stops dropping, after at least 2 hours.";
+pub const STOPS: &str = "Stops once the filament stops giving off moisture, after at least 2 hours.";
 pub const FEED: &str = "Push each filament back into its slot. Each is ticked once the Box takes it.";
 
 /// "Dry filament · Box 1".
@@ -138,39 +138,39 @@ pub fn confirm_text(unit: usize, temperature: Option<f64>, language: Language) -
     match (language, t) {
         (Language::English, Some(t)) => format!(
             "Box {unit} ejects every loaded filament, then asks you to secure each end. It then dries at {t} °C until \
-             the humidity stops dropping."
+             the filament stops giving off moisture."
         ),
         (Language::English, None) => format!(
             "Box {unit} ejects every loaded filament, then asks you to secure each end. It then dries at the lowest \
-             drying temperature of the spools until the humidity stops dropping."
+             drying temperature of the spools until the filament stops giving off moisture."
         ),
         (Language::Russian, Some(t)) => format!(
             "Box {unit} извлечёт весь загруженный филамент и попросит закрепить каждый конец. Затем он сушит при {t} \
-             °C, пока влажность не перестанет падать."
+             °C, пока филамент не перестанет отдавать влагу."
         ),
         (Language::Russian, None) => format!(
             "Box {unit} извлечёт весь загруженный филамент и попросит закрепить каждый конец. Затем он сушит при самой \
-             низкой температуре сушки этих катушек, пока влажность не перестанет падать."
+             низкой температуре сушки этих катушек, пока филамент не перестанет отдавать влагу."
         ),
         (Language::Hungarian, Some(t)) => format!(
             "A Box {unit} kiadja az összes betöltött szálat, majd kéri, hogy rögzítsd a végüket. Ezután {t} °C-on \
-             szárít, amíg a páratartalom csökken."
+             szárít, amíg a szál nedvességet ad le."
         ),
         (Language::Hungarian, None) => format!(
             "A Box {unit} kiadja az összes betöltött szálat, majd kéri, hogy rögzítsd a végüket. Ezután a tekercsek \
-             legalacsonyabb szárítási hőmérsékletén szárít, amíg a páratartalom csökken."
+             legalacsonyabb szárítási hőmérsékletén szárít, amíg a szál nedvességet ad le."
         ),
         (Language::Chinese, Some(t)) => {
-            format!("Box {unit} 会弹出所有已加载的耗材，然后请你固定每个末端。之后以 {t} °C 烘干，直到湿度不再下降。")
+            format!("Box {unit} 会弹出所有已加载的耗材，然后请你固定每个末端。之后以 {t} °C 烘干，直到耗材不再释放水分。")
         }
         (Language::Chinese, None) => format!(
-            "Box {unit} 会弹出所有已加载的耗材，然后请你固定每个末端。之后以这些料盘中最低的烘干温度烘干，直到湿度不再下降。"
+            "Box {unit} 会弹出所有已加载的耗材，然后请你固定每个末端。之后以这些料盘中最低的烘干温度烘干，直到耗材不再释放水分。"
         ),
         (Language::Japanese, Some(t)) => format!(
-            "Box {unit} はロード済みのフィラメントをすべて排出し、各フィラメントの端の固定を求めます。その後、湿度が下がらなくなるまで {t} °C で乾燥します。"
+            "Box {unit} はロード済みのフィラメントをすべて排出し、各フィラメントの端の固定を求めます。その後、フィラメントから水分が出なくなるまで {t} °C で乾燥します。"
         ),
         (Language::Japanese, None) => format!(
-            "Box {unit} はロード済みのフィラメントをすべて排出し、各フィラメントの端の固定を求めます。その後、湿度が下がらなくなるまで、スプールの乾燥温度のうち最も低い温度で乾燥します。"
+            "Box {unit} はロード済みのフィラメントをすべて排出し、各フィラメントの端の固定を求めます。その後、フィラメントから水分が出なくなるまで、スプールの乾燥温度のうち最も低い温度で乾燥します。"
         ),
     }
 }
@@ -179,7 +179,7 @@ pub fn confirm_text(unit: usize, temperature: Option<f64>, language: Language) -
 pub fn done_text(ended: Option<Ended>, dried: &str, language: Language) -> String {
     match (language, ended) {
         (Language::English, Some(Ended::Humidity)) => {
-            format!("Dried for {dried}, until the humidity stopped dropping.")
+            format!("Dried for {dried}, until the filament stopped giving off moisture.")
         }
         (Language::English, Some(Ended::Time)) => format!("Dried for {dried} and reached its time cap."),
         (Language::English, Some(Ended::Heater)) => {
@@ -187,7 +187,7 @@ pub fn done_text(ended: Option<Ended>, dried: &str, language: Language) -> Strin
         }
         (Language::English, None) => format!("Dried for {dried}."),
         (Language::Russian, Some(Ended::Humidity)) => {
-            format!("Сушка шла {dried}, пока влажность не перестала падать.")
+            format!("Сушка шла {dried}, пока филамент не перестал отдавать влагу.")
         }
         (Language::Russian, Some(Ended::Time)) => format!("Сушка шла {dried} и достигла предела времени."),
         (Language::Russian, Some(Ended::Heater)) => {
@@ -195,18 +195,20 @@ pub fn done_text(ended: Option<Ended>, dried: &str, language: Language) -> Strin
         }
         (Language::Russian, None) => format!("Сушка шла {dried}."),
         (Language::Hungarian, Some(Ended::Humidity)) => {
-            format!("{dried} száradt, amíg a páratartalom már nem csökkent.")
+            format!("{dried} száradt, amíg a szál már nem adott le nedvességet.")
         }
         (Language::Hungarian, Some(Ended::Time)) => format!("{dried} száradt, és elérte az időkorlátot."),
         (Language::Hungarian, Some(Ended::Heater)) => {
             format!("{dried} száradt, amíg a Box fűtését ki nem kapcsolták.")
         }
         (Language::Hungarian, None) => format!("{dried} száradt."),
-        (Language::Chinese, Some(Ended::Humidity)) => format!("已烘干 {dried}，直到湿度不再下降。"),
+        (Language::Chinese, Some(Ended::Humidity)) => format!("已烘干 {dried}，直到耗材不再释放水分。"),
         (Language::Chinese, Some(Ended::Time)) => format!("已烘干 {dried}，达到时间上限。"),
         (Language::Chinese, Some(Ended::Heater)) => format!("已烘干 {dried}，直到 Box 加热器被关闭。"),
         (Language::Chinese, None) => format!("已烘干 {dried}。"),
-        (Language::Japanese, Some(Ended::Humidity)) => format!("湿度が下がらなくなるまで {dried} 乾燥しました。"),
+        (Language::Japanese, Some(Ended::Humidity)) => {
+            format!("フィラメントから水分が出なくなるまで {dried} 乾燥しました。")
+        }
         (Language::Japanese, Some(Ended::Time)) => format!("{dried} 乾燥し、時間の上限に達しました。"),
         (Language::Japanese, Some(Ended::Heater)) => {
             format!("Box のヒーターがオフになるまで {dried} 乾燥しました。")
@@ -544,13 +546,13 @@ mod tests {
     #[test]
     fn the_text_says_the_temperature_once_planned() {
         let text = confirm_text(1, Some(50.0), Language::English);
-        assert!(text.contains("dries at 50 °C until the humidity stops dropping"), "{text}");
+        assert!(text.contains("dries at 50 °C until the filament stops giving off moisture"), "{text}");
         let text = confirm_text(2, None, Language::English);
         assert!(text.starts_with("Box 2 ejects every loaded filament"), "{text}");
         assert!(text.contains("the lowest drying temperature of the spools"), "{text}");
         assert_eq!(
             done_text(Some(Ended::Humidity), "3 h 10 m", Language::English),
-            "Dried for 3 h 10 m, until the humidity stopped dropping."
+            "Dried for 3 h 10 m, until the filament stopped giving off moisture."
         );
         assert_eq!(
             done_text(Some(Ended::Time), "8 h 00 m", Language::English),

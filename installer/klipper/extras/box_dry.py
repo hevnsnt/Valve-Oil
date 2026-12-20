@@ -19,8 +19,10 @@
 #              at the lowest filament_dev_ams_drying_temperature of the
 #              slots' filaments, for at most their longest
 #              filament_dev_ams_drying_time. It stops once it has dried
-#              MIN_DRY and the Box humidity hasn't fallen by MIN_DROP over
-#              the last WINDOW, or at that time cap.
+#              MIN_DRY and, for the last WINDOW, the Box air has held no more
+#              water than the room's air did when drying started, or at that
+#              time cap. Relative humidity alone falls as the air warms, so
+#              it can't say whether the spools still give off water.
 #   done       the heat is off. Each slot is marked fed once its inlet sees
 #              filament again; the dry ends when every slot is fed or the
 #              operator dismisses it.
@@ -57,8 +59,9 @@
 #   elapsed         seconds dried so far, or in done how long it dried
 #   humidity        the Box humidity in % now, or in done at the end, or None
 #   humidity_start  the Box humidity in % when drying started, or None
-#   ended           why drying ended in done: "humidity" (it stopped
-#                   falling), "time" (the cap), or "heater" (the Box heater
+#   ended           why drying ended in done: "humidity" (the Box air was
+#                   back to the room's water), "time" (the cap), or "heater"
+#                   (the Box heater
 #                   was turned off elsewhere), else None
 #   error           the reason in error, else None
 #
@@ -73,6 +76,7 @@
 
 import collections
 import logging
+import math
 import time
 
 SLOTS_PER_BOX = 4
@@ -80,18 +84,24 @@ SLOT_LETTERS = "ABCD"
 PRINT_STATES = ("printing", "paused")
 # How often the timer runs while drying or waiting for slots to be fed back.
 CHECK_TIME = 1.
-# How often the humidity is sampled for the stop rule.
+# How often the Box air's water is sampled for the stop rule.
 SAMPLE_TIME = 60.
-# The stop rule: dry at least MIN_DRY, then stop once the humidity hasn't
-# fallen by MIN_DROP percentage points over the last WINDOW.
+# The stop rule: dry at least MIN_DRY, then stop once the Box air has held no
+# more water than the room's air did over the last WINDOW.
 MIN_DRY = 2 * 3600.
 WINDOW = 30 * 60.
-MIN_DROP = 1.
 # Between one slot's step and the next, so a command sent meanwhile runs.
 STEP_GAP = 0.5
 TEMPERATURE_FIELD = "filament_dev_ams_drying_temperature"
 TIME_FIELD = "filament_dev_ams_drying_time"
 ACTIVE_STATES = ("confirm", "unloading", "ejecting", "secure", "drying")
+
+
+def water(humidity, temperature):
+    """Grams of water in a cubic metre of air at a relative humidity in %
+    and a temperature in °C, by the Magnus formula."""
+    saturation = 6.112 * math.exp(17.67 * temperature / (temperature + 243.5))
+    return humidity * saturation * 2.1674 / (273.15 + temperature)
 
 
 def slot_label(slot):
@@ -168,7 +178,7 @@ class BoxDry:
         self.unload_slot = None
         self.temperature = self.max_hours = None
         self.started = self.start_time = self.elapsed = None
-        self.humidity = self.humidity_start = None
+        self.humidity = self.humidity_start = self.room_water = None
         self.ended = self.error = None
         self.samples = collections.deque()
         self.last_sample = None
@@ -219,17 +229,27 @@ class BoxDry:
             return None
         return _text(getattr(task, "current_step", "")) or "a"
 
-    def _humidity(self, box):
+    def _air(self, box):
+        """(humidity in %, grams of water per cubic metre or None) of the
+        Box's air, or (None, None)."""
         sensor = self.printer.lookup_object("aht20_f heater_box%d" % (box,),
                                             None)
         if sensor is None:
-            return None
+            return None, None
+        status = sensor.get_status(self.reactor.monotonic())
         try:
-            value = float(sensor.get_status(
-                self.reactor.monotonic()).get("humidity"))
+            humidity = float(status.get("humidity"))
         except (TypeError, ValueError):
-            return None
-        return value if 0. <= value <= 100. else None
+            return None, None
+        if not 0. <= humidity <= 100.:
+            return None, None
+        try:
+            temperature = float(status.get("temperature"))
+        except (TypeError, ValueError):
+            return humidity, None
+        if not -40. <= temperature <= 120.:
+            return humidity, None
+        return humidity, water(humidity, temperature)
 
     def _filament(self, slot):
         """(name, drying temperature, drying hours) of a slot's saved
@@ -352,7 +372,7 @@ class BoxDry:
         self._start_drying()
         gcmd.respond_info(
             "Box %d dries at %g °C for up to %g hours. It stops sooner once "
-            "the humidity stops falling, after at least 2 hours."
+            "the filament stops giving off water, after at least 2 hours."
             % (self.box, self.temperature, self.max_hours))
 
     def cmd_VO_BOX_DRY_CANCEL(self, gcmd):
@@ -496,14 +516,14 @@ class BoxDry:
         self.state = "drying"
         self.started = float(round(time.time()))
         self.start_time, self.elapsed = now, 0.
-        self.humidity = self.humidity_start = self._humidity(self.box)
+        self.humidity, self.room_water = self._air(self.box)
+        self.humidity_start = self.humidity
         self.samples = collections.deque()
-        if self.humidity is not None:
-            self.samples.append((now, self.humidity))
         self.last_sample = now
         logging.info("vo_box_dry: Box %d drying at %g C for at most %g h, "
-                     "humidity %s", self.box, self.temperature,
-                     self.max_hours, self.humidity)
+                     "humidity %s, room air %s g/m3", self.box,
+                     self.temperature, self.max_hours, self.humidity,
+                     self.room_water)
         self.reactor.update_timer(self.timer, now + CHECK_TIME)
 
     def _heat_off(self):
@@ -511,31 +531,32 @@ class BoxDry:
         if heat is not None and self.box is not None:
             heat.stop(self.box)
 
-    def _sample(self, now):
-        """Records the humidity every SAMPLE_TIME, keeping only the samples
-        of the last WINDOW and the one just before it."""
+    def _sample(self, now, water_now):
+        """Records the Box air's water every SAMPLE_TIME, keeping only the
+        samples of the last WINDOW and the one just before it. A sample the
+        sensor can't give is None."""
         if now - self.last_sample < SAMPLE_TIME:
             return
         self.last_sample = now
-        if self.humidity is None:
-            return
-        self.samples.append((now, self.humidity))
+        self.samples.append((now, water_now))
         while len(self.samples) > 1 and self.samples[1][0] <= now - WINDOW:
             self.samples.popleft()
 
-    def _plateau(self, now):
-        """Whether the humidity has fallen by less than MIN_DROP over the
-        last WINDOW."""
-        if not self.samples or self.samples[0][0] > now - WINDOW:
+    def _back_to_room(self, now):
+        """Whether every sample over the last WINDOW held no more water
+        than the room's air did when drying started."""
+        if self.room_water is None or not self.samples \
+                or self.samples[0][0] > now - WINDOW:
             return False
-        return self.samples[0][1] - self.samples[-1][1] < MIN_DROP
+        return all(value is not None and value <= self.room_water
+                   for _, value in self.samples)
 
     def _drying(self, now):
         self.elapsed = now - self.start_time
-        humidity = self._humidity(self.box)
+        humidity, water_now = self._air(self.box)
         if humidity is not None:
             self.humidity = humidity
-        self._sample(now)
+        self._sample(now, water_now)
         ends = self._heat().get_status(now).get("end_times") or []
         if len(ends) < self.box or ends[self.box - 1] is None:
             # vo_box_heat's own timer runs out at the cap too.
@@ -545,13 +566,13 @@ class BoxDry:
                 self._finish("heater")
         elif self.elapsed >= self.max_hours * 3600.:
             self._finish("time")
-        elif self.elapsed >= MIN_DRY and self._plateau(now):
+        elif self.elapsed >= MIN_DRY and self._back_to_room(now):
             self._finish("humidity")
 
     def _finish(self, reason):
         self._heat_off()
         self.state, self.ended = "done", reason
-        why = {"humidity": "as its humidity stopped falling",
+        why = {"humidity": "as its filament stopped giving off water",
                "time": "as its time ran out",
                "heater": "as its heater was turned off"}[reason]
         message = "Box %d dried for %s, %s." % (self.box,

@@ -419,7 +419,7 @@
     "humidity_from": "Humedad {{now}}%, desde {{start}}%",
     "humidity": "Humedad {{now}}%",
     "ended": {
-      "humidity": "Secado terminado porque la humedad dejó de bajar",
+      "humidity": "Secado terminado porque el filamento dejó de soltar humedad",
       "time": "Secado terminado al llegar a su tiempo máximo",
       "heater": "Secado detenido porque se apagó el calentador del Box"
     },

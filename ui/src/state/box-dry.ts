@@ -1,6 +1,6 @@
 // Drying the filament of one QIDI Box (Valve Oil's vo_box_dry), between prints. VO_BOX_DRY BOX=<n> only asks for it;
 // the touchscreen confirms, the Box's slots unload and eject, the operator secures the filament ends and confirms there,
-// and the Box heats until its humidity stops falling. Valve Oil UI asks for it, follows it in the Box's section of the
+// and the Box heats until its filament stops giving off moisture. Valve Oil UI asks for it, follows it in the Box's section of the
 // Box card, and can cancel or dismiss it. Nothing here touches Moonraker or the browser, so tests import it directly.
 import type { PrinterState } from './printer'
 import { isRecord, num, record, text } from '../lib/json'
@@ -14,7 +14,7 @@ export type BoxDryStage = (typeof BOX_DRY_STAGES)[number]
 export const BOX_DRY_SLOT_STATES = ['waiting', 'unloading', 'ejecting', 'ejected', 'failed', 'fed'] as const
 export type BoxDrySlotState = (typeof BOX_DRY_SLOT_STATES)[number]
 
-/** Why drying ended: the humidity stopped dropping, the time cap, or the Box heater turned off elsewhere. */
+/** Why drying ended: the filament stopped giving off moisture, the time cap, or the Box heater turned off elsewhere. */
 export const BOX_DRY_ENDINGS = ['humidity', 'time', 'heater'] as const
 export type BoxDryEnding = (typeof BOX_DRY_ENDINGS)[number]
 

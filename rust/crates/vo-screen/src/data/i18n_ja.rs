@@ -771,7 +771,7 @@ pub fn japanese(source: &str) -> &str {
         "Drying finished" => "乾燥完了",
         "Drying stopped" => "乾燥が停止しました",
         "Secure each filament end so the spool can’t unwind." => "スプールがほどけないよう、各フィラメントの端を固定してください。",
-        "Stops once the humidity stops dropping, after at least 2 hours." => "湿度が下がらなくなると停止します。最短でも 2 時間は乾燥します。",
+        "Stops once the filament stops giving off moisture, after at least 2 hours." => "フィラメントから水分が出なくなると停止します。最短でも 2 時間は乾燥します。",
         "Push each filament back into its slot. Each is ticked once the Box takes it." => "各フィラメントをスロットに押し戻してください。Box が取り込むとチェックが付きます。",
         _ => source,
     }

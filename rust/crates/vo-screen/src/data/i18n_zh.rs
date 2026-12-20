@@ -771,7 +771,7 @@ pub fn chinese(source: &str) -> &str {
         "Drying finished" => "烘干完成",
         "Drying stopped" => "烘干已停止",
         "Secure each filament end so the spool can’t unwind." => "固定每根耗材的末端，以免料盘松开。",
-        "Stops once the humidity stops dropping, after at least 2 hours." => "湿度不再下降时停止，至少烘干 2 小时。",
+        "Stops once the filament stops giving off moisture, after at least 2 hours." => "耗材不再释放水分时停止，至少烘干 2 小时。",
         "Push each filament back into its slot. Each is ticked once the Box takes it." => "将每根耗材推回其槽位。Box 抓取后会打勾。",
         _ => source,
     }

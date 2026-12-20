@@ -419,7 +419,7 @@
     "humidity_from": "Páratartalom {{now}}%, kezdetben {{start}}%",
     "humidity": "Páratartalom {{now}}%",
     "ended": {
-      "humidity": "A szárítás kész, mert a páratartalom már nem csökken",
+      "humidity": "A szárítás kész, mert a szál már nem ad le nedvességet",
       "time": "A szárítás az időkorlátnál véget ért",
       "heater": "A szárítás leállt, mert a Box fűtőelemét kikapcsolták"
     },

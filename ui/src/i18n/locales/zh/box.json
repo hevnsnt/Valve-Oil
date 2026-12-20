@@ -417,7 +417,7 @@
     "humidity_from": "湿度 {{now}}%，开始时 {{start}}%",
     "humidity": "湿度 {{now}}%",
     "ended": {
-      "humidity": "湿度不再下降，烘干完成",
+      "humidity": "耗材不再释放水分，烘干完成",
       "time": "已达到时间上限，烘干完成",
       "heater": "Box 加热器被关闭，烘干已停止"
     },

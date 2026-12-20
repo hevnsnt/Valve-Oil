@@ -62,10 +62,10 @@ class Tracker:
 
 class Box:
     """A printer with USB QIDI Boxes: QIDI's unload and eject move the sensors, a failing eject leaves its slot as
-    `fail` says, Valve Oil's timed Box heat (vo_box_heat) heats them, and each Box's humidity follows `humidity(t)`,
-    t in seconds since the test started."""
+    `fail` says, Valve Oil's timed Box heat (vo_box_heat) heats them, and each Box's humidity sensor reads `humidity(t)`
+    % at `air(t)` °C, t in seconds since the test started."""
 
-    def __init__(self, *, count=1, inlets=(), loaded=None, filaments=None, library=None, humidity=None):
+    def __init__(self, *, count=1, inlets=(), loaded=None, filaments=None, library=None, humidity=None, air=None):
         self.count = count
         self.inlet = {"slot%d" % n: n in inlets for n in range(4 * count)}
         self.toolhead = self.hub = loaded is not None
@@ -83,6 +83,7 @@ class Box:
         self.save_variables = SaveVariables(variables)
         self.manager = types.SimpleNamespace(current_task=None)
         self.humidity = humidity or (lambda t: 40.)
+        self.air = air or (lambda t: 25.)
         objects = {"gcode": self.gcode, "heaters": self.heaters, "save_variables": self.save_variables,
                    "box_extras": types.SimpleNamespace(get_status=lambda eventtime: {}),
                    "multi_color_controller": types.SimpleNamespace(task_queue_manager=self.manager),
@@ -93,7 +94,8 @@ class Box:
                                                         "QFA04": ("Mystery", NO_DRYING)})}
         for number in range(1, count + 1):
             objects["aht20_f heater_box%d" % number] = types.SimpleNamespace(
-                get_status=lambda eventtime: {"humidity": self.humidity(eventtime - self.t0)})
+                get_status=lambda eventtime: {"humidity": self.humidity(eventtime - self.t0),
+                                              "temperature": self.air(eventtime - self.t0)})
         self.printer = Printer(objects)
         self.reactor = self.printer.reactor
         self.t0 = self.reactor.now
@@ -257,49 +259,90 @@ class BoxDryTests(unittest.TestCase):
                 box.advance(30)
                 self.assertEqual((box.ran, box.target()), ([], 0.))
 
-    def test_drying_lasts_at_least_2_hours_then_stops_once_the_humidity_stops_falling(self):
-        """Stopping on the first flat reading would end a dry before the heat reached the spools' cores; heating on
-        once the humidity holds only wears the filament and the Box."""
-        flat = Box(inlets=(0,), filaments={0: "QFA01"}, humidity=lambda t: 30.)
-        flat.to_drying()
-        flat.advance(2 * HOUR - 2 * MINUTE)
-        self.assertEqual((flat.state(), flat.target()), ("drying", 45.))
-        flat.advance(3 * MINUTE)
-        status = flat.status()
-        self.assertEqual((status["state"], status["ended"], flat.target()), ("done", "humidity", 0.))
-        self.assertGreaterEqual(status["elapsed"], 2 * HOUR)
-        self.assertIsNone(flat.heat.get_status(flat.reactor.now)["end_times"][0])
-
-        # Falling 0.1 point a minute for 3 hours, then flat: still more than 1 point per 30 minutes until about
-        # 20 minutes into the flat.
+    def test_a_dry_runs_on_while_the_box_air_holds_more_water_than_the_room_did(self):
+        """A Plus 5 dry of three PLA spools, one of them three years old, on 2026-12-20: the room's air was 23 % at
+        24 °C, then the Box air reached 45 °C in 16 minutes and its humidity rose to 32 % and fell to 15 %, where it
+        held. Stopping there ended the dry at 2 hours, though 15 % at 45 °C holds 1.6 times the water the room's air
+        did: the spools were still giving it off."""
         start = None
 
-        def falling(t):
-            dried = max(0., t - start) if start is not None else 0.
-            return 60. - 0.1 * min(dried, 3 * HOUR) / MINUTE
+        def since(t):
+            return t - start if start is not None else 0.
 
-        box = Box(inlets=(0,), filaments={0: "QFA01"}, humidity=falling)
+        def air(t):
+            return 24. + 21. * min(max(since(t), 0.) / (16 * MINUTE), 1.)
+
+        def humidity(t):
+            d = since(t)
+            if d <= 5 * MINUTE:
+                return 23. + 9. * max(d, 0.) / (5 * MINUTE)
+            return max(15., 32. - 17. * (d - 5 * MINUTE) / (95 * MINUTE))
+
+        box = Box(inlets=(0, 1, 3), filaments={0: "QFA01", 1: "QFA01", 3: "QFA01"}, humidity=humidity, air=air)
         box.to_secure()
         start = box.reactor.now - box.t0
         box.run("VO_BOX_DRY_SECURED")
-        box.advance(3 * HOUR + 15 * MINUTE)
+        box.advance(2 * HOUR + 30 * MINUTE)
         self.assertEqual((box.state(), box.target()), ("drying", 45.))
-        box.advance(10 * MINUTE)
+        box.advance(9 * HOUR + 29 * MINUTE)
+        self.assertEqual(box.state(), "drying")
+        box.advance(2 * MINUTE)
+        status = box.status()
+        self.assertEqual((status["state"], status["ended"], box.target()), ("done", "time", 0.))
+        self.assertEqual((status["humidity_start"], status["humidity"]), (23., 15.))
+
+    def test_a_dry_stops_once_the_box_air_is_back_to_the_rooms_water(self):
+        """Once the Box air at drying heat holds no more water than the room's air did for 30 minutes, the spools give
+        off almost nothing more, and heating on only wears the filament and the Box."""
+        start = None
+
+        def since(t):
+            return t - start if start is not None else 0.
+
+        def humidity(t):
+            d = since(t)
+            return 40. if d <= 0 else max(12., 30. - 18. * d / (3 * HOUR))
+
+        box = Box(inlets=(0,), filaments={0: "QFA01"}, humidity=humidity,
+                  air=lambda t: 25. if since(t) <= 0 else 45.)
+        box.to_secure()
+        start = box.reactor.now - box.t0
+        box.run("VO_BOX_DRY_SECURED")
+        # 40 % at 25 °C is the water of 14 % at 45 °C, reached 2 h 40 m in.
+        box.advance(3 * HOUR + 8 * MINUTE)
+        self.assertEqual((box.state(), box.target()), ("drying", 45.))
+        box.advance(5 * MINUTE)
+        status = box.status()
+        self.assertEqual((status["state"], status["ended"], box.target()), ("done", "humidity", 0.))
+        self.assertIsNone(box.heat.get_status(box.reactor.now)["end_times"][0])
+        self.assertTrue(any("Humidity went from 40 % to" in line for line in box.gcode.responses))
+
+    def test_a_dry_lasts_at_least_2_hours(self):
+        """Box air no wetter than the room's from the start, as with a Box that doesn't warm, still dries 2 hours, so
+        the heat reaches the spools' cores."""
+        box = Box(inlets=(0,), filaments={0: "QFA01"}, humidity=lambda t: 30.)
+        box.to_drying()
+        box.advance(2 * HOUR - 2 * MINUTE)
+        self.assertEqual((box.state(), box.target()), ("drying", 45.))
+        box.advance(3 * MINUTE)
         status = box.status()
         self.assertEqual((status["state"], status["ended"]), ("done", "humidity"))
-        self.assertEqual((status["humidity_start"], status["humidity"]), (60., 42.))
-        self.assertTrue(any("Humidity went from 60 % to 42 %" in line for line in box.gcode.responses))
+        self.assertGreaterEqual(status["elapsed"], 2 * HOUR)
 
-    def test_the_humidity_rule_waits_for_30_minutes_of_readings(self):
-        """A humidity sensor that can't be read must not end a dry on a few minutes of readings, and without
-        readings the dry runs to its time cap."""
-        late = Box(inlets=(0,), filaments={0: "QFA01"},
-                   humidity=lambda t: None if t < 3 * HOUR else 30.)
+    def test_without_the_rooms_humidity_a_dry_runs_to_its_time_cap(self):
+        """With no reading when drying starts there's no room level to dry back to, and without readings for 30
+        minutes the Box air can't be shown back to it."""
+        late = Box(inlets=(0,), filaments={0: "QFA03"}, humidity=lambda t: None if t < HOUR else 30.)
         late.to_drying()
-        late.advance(3 * HOUR + 20 * MINUTE)
+        late.advance(4 * HOUR - 10)
         self.assertEqual(late.state(), "drying")
-        late.advance(15 * MINUTE)
-        self.assertEqual((late.state(), late.status()["ended"]), ("done", "humidity"))
+        late.advance(20)
+        self.assertEqual((late.state(), late.status()["ended"]), ("done", "time"))
+
+        gaps = Box(inlets=(0,), filaments={0: "QFA03"}, humidity=lambda t: 30. if t < 60 or t > 3 * HOUR else None)
+        gaps.to_drying()
+        gaps.advance(3 * HOUR + 20 * MINUTE)
+        self.assertEqual(gaps.state(), "drying")
 
         unread = Box(inlets=(0,), filaments={0: "QFA03"}, humidity=lambda t: None)
         unread.to_drying()
@@ -310,8 +353,10 @@ class BoxDryTests(unittest.TestCase):
         self.assertEqual((status["state"], status["ended"], status["humidity"]), ("done", "time", None))
 
     def test_drying_never_runs_past_the_longest_drying_time(self):
-        """Humidity that keeps falling, as from a leaky Box lid, must not heat the Box for ever."""
-        box = Box(inlets=(0,), filaments={0: "QFA03"}, humidity=lambda t: 90. - t / (10 * MINUTE))
+        """Box air that never gets back to the room's water, as when the Box can't let it out, must not heat the Box
+        for ever."""
+        box = Box(inlets=(0,), filaments={0: "QFA03"}, humidity=lambda t: 30.,
+                  air=lambda t: 25. if t < 60 else 45.)
         box.to_drying()
         box.advance(4 * HOUR - 10)
         self.assertEqual(box.state(), "drying")
