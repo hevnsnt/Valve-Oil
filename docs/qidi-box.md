@@ -90,7 +90,7 @@ Drying filament dries every spool in one USB Box until the filament stops giving
 - It's refused while a print is running or paused. The confirm is also refused when none of the filaments has a Box drying temperature in the library. Set one there, or use [Drying](#drying) with your own temperature and time.
 - If a slot doesn't eject, the dry stops, the touchscreen says which slot and why, and nothing heats. Slots already ejected stay out until you feed them back.
 - A Klipper restart or a power cut ends the dry, and the Box doesn't heat afterward. Feed the slots back in.
-- A Box whose humidity can't be read dries for the full time.
+- A Box whose humidity can't be read dries for the full time. So does one started soon after a dry or **Heat**, because its air is still drier than the room's when drying starts.
 
 ### Printing while a Box dries
 
