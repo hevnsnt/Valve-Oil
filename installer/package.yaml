@@ -307,6 +307,7 @@ install:
       - "box_spool_roll.cfg"
       - "box_spare_slots.cfg"
       - "box_heat.cfg"
+      - "box_dry.cfg"
       - "box_humidity.cfg"
       - "box_runout_continue.cfg"
       - "print_guard.cfg"
@@ -405,6 +406,9 @@ install:
     - id: box_heat
       source: "klipper/extras/box_heat.py"
       destination: "klippy/extras/vo_box_heat.py"
+    - id: box_dry
+      source: "klipper/extras/box_dry.py"
+      destination: "klippy/extras/vo_box_dry.py"
     - id: box_runout_continue
       source: "klipper/extras/box_runout_continue.py"
       destination: "klippy/extras/vo_box_runout_continue.py"

@@ -6,6 +6,7 @@
 //! [`build`]. The commands an action sends live in [`crate::app`], next to the Moonraker calls VO UI makes for them.
 
 pub mod bed_screws;
+pub mod box_dry;
 pub mod calibration;
 pub mod control;
 pub mod dry;
@@ -91,6 +92,8 @@ pub struct View {
     pub toast: Option<crate::ui::toast::Toast>,
     /// The probe Z offset notice's acknowledgement, while the notice shows.
     pub probe_notice: probe_notice::Ack,
+    /// A Box dry's command on its way.
+    pub box_dry: box_dry::Ack,
 }
 
 /// What a touch asks for.
@@ -143,6 +146,8 @@ pub enum Action {
     Settings(settings::Act),
     /// On the probe Z offset notice, over every screen.
     ProbeNotice(probe_notice::Act),
+    /// On a Box dry, and the Box tab's Dry filament.
+    BoxDry(box_dry::Act),
     /// Home's resume of an interrupted print.
     PowerLoss(home::PowerLossAct),
 }
@@ -341,8 +346,12 @@ pub fn build_in(mut ui: Ui<Action>, s: &State, look: &Look, view: &View) -> Fram
     }
     let job = Job::read(&s.printer);
     let printing = job.state.active() && s.printer.klippy == Klippy::Ready;
-    let setup = view.setup.as_ref().filter(|_| view.tab == Tab::Files);
+    // A Box dry in place of the tab's screen, under the frame's rail and top bar.
+    let box_dry = (!klipper::shown(s)).then(|| box_dry::covers(s, view.tab)).flatten();
+    let covered = box_dry.is_some();
+    let setup = view.setup.as_ref().filter(|_| view.tab == Tab::Files && !covered);
     let back = match view.tab {
+        _ if covered => None,
         Tab::Files => setup.map(|p| (format::display_name(&p.filename), Action::Files(files::FilesAction::Back))),
         Tab::Box => qbox::title(&view.qbox, s.language()).map(|t| (t, Action::Box(qbox::BoxAction::Back))),
         Tab::Home if !printing => match (&view.preheat, &view.dry) {
@@ -360,20 +369,21 @@ pub fn build_in(mut ui: Ui<Action>, s: &State, look: &Look, view: &View) -> Fram
         )),
         _ => None,
     };
-    let home = view.tab == Tab::Home;
-    let files_tab = view.tab == Tab::Files;
+    let home = view.tab == Tab::Home && !covered;
+    let files_tab = view.tab == Tab::Files && !covered;
     // Worked out once a frame: the bar, the page, and the start stages' memory each need it.
     let flow = print_flow::screen(s, &view.print, &job);
     let bar = home.then(|| print_flow::bar_for(s, &job, flow.as_ref())).flatten().unwrap_or_else(|| {
         let own_title = view.tab == Tab::Settings || (files_tab && setup.is_none());
         // The status line shows only under the printer's name, never beside a back button, Control's tabs, or a
         // page's own title.
-        let shows_status = back.is_none() && view.tab != Tab::Control && !own_title;
+        let shows_status = back.is_none() && (view.tab != Tab::Control || covered) && !own_title;
         frame::Bar {
             status: if shows_status { status_line(s) } else { String::new() },
             progress: printing.then(|| job.progress()),
             back,
             own_title,
+            covered,
             ..frame::Bar::default()
         }
     });
@@ -387,7 +397,7 @@ pub fn build_in(mut ui: Ui<Action>, s: &State, look: &Look, view: &View) -> Fram
     }
     // Scrolling rows stay below the frame; keypads, questions and settings titles stay above it. The Box filament
     // page's strips scroll sideways under the rail, so it goes under the frame too, with its tag card over it.
-    let box_under = view.tab == Tab::Box && qbox::under_frame(&view.qbox) && !klipper::shown(s);
+    let box_under = view.tab == Tab::Box && qbox::under_frame(&view.qbox) && !klipper::shown(s) && !covered;
     if box_under {
         qbox::draw(&mut ui, s, &view.qbox);
     }
@@ -395,6 +405,11 @@ pub fn build_in(mut ui: Ui<Action>, s: &State, look: &Look, view: &View) -> Fram
     match view.tab {
         Tab::Settings => settings::draw(&mut ui, s, &view.settings, title),
         _ if klipper::shown(s) => klipper::draw(&mut ui, s),
+        _ if covered => {
+            if let Some(d) = &box_dry {
+                box_dry::draw(&mut ui, s, d, &view.box_dry);
+            }
+        }
         Tab::Home if print_flow::draw_screen(&mut ui, s, &view.print, &job, flow.as_ref()) => {}
         Tab::Home if printing => printing::draw(&mut ui, s, &job, &view.print),
         Tab::Home => match (&view.preheat, &view.dry) {

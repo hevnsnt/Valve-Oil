@@ -76,6 +76,22 @@ Drying is Box heat that turns off after a time. Open the Box heater from the Box
 
 The empty slots of a drying Box [turn their spools](#turning-spools-while-the-box-heats) as for any Box heat.
 
+### Drying filament
+
+Drying filament dries every spool in one USB Box until the Box's humidity stops falling. It takes the filament out of the Box first, so each spool turns in the heat. It runs between prints, and every step after you ask for it shows on the touchscreen.
+
+1. Ask for it with `VO_BOX_DRY BOX=1`. Nothing moves yet, and the touchscreen asks you to confirm.
+2. Once you confirm, a slot of that Box loaded at the toolhead unloads, cold as the Box card's **Unload** is. Then each slot with filament ejects, one at a time.
+3. Secure each filament end, with a clip or tape, so its spool can't unwind, and confirm on the touchscreen.
+4. The Box heats to the lowest Box drying temperature of the filaments it held, as the [filament library](#the-filament-library) gives them, and every screen shows it drying. It dries for at least 2 hours, then stops once its humidity has fallen by less than 1 % in 30 minutes. It never dries longer than the longest drying time of those filaments.
+5. When it stops, the heat is off, and the touchscreen and console say how long it dried and how far the humidity fell. Push each filament back into its slot, and the Box grabs it as usual. The touchscreen ticks off each slot as it goes back, and the dry ends once every slot is back or you dismiss it.
+
+- **Cancel** on the touchscreen, or `VO_BOX_DRY_CANCEL`, stops it at any step and turns the heat off. During the ejects, the slot under way finishes first.
+- It's refused while a print is running or paused. The confirm is also refused when none of the filaments has a Box drying temperature in the library. Set one there, or use [Drying](#drying) with your own temperature and time.
+- If a slot doesn't eject, the dry stops, the touchscreen says which slot and why, and nothing heats. Slots already ejected stay out until you feed them back.
+- A Klipper restart or a power cut ends the dry, and the Box doesn't heat afterward. Feed the slots back in.
+- A Box whose humidity can't be read dries for the full time.
+
 ### Printing while a Box dries
 
 A print starts while a Box dries, and a Box can start drying during a print. Neither waits for the other, and the print doesn't pause or slow for the Box.

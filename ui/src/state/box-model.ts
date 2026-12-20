@@ -9,6 +9,7 @@ import { BOX_RUNOUT_MODES, type BoxRunoutMode } from './vo-settings'
 import { QIDI_BOX_EXTERNAL_SLOT, qidiBoxSlotFilament, qidiBoxSlotLabel, qidiBoxSlotNumber, qidiBoxSlots, qidiBoxToolButtons, type QidiBoxToolButton, type QidiBoxSlot } from '../qidi/qidi-box'
 import type { LibraryFilament } from './filament-library-model'
 import { tangledSlots } from './runout'
+import { boxDry, type BoxDry } from './box-dry'
 import { at, num, record } from '../lib/json'
 import { qidiBoxExternalAtToolhead, qidiBoxHubSensor, qidiBoxHubSlot, qidiBoxLastError, qidiBoxLoadedSlot, qidiBoxStrandedRecovery, qidiBoxTask, qidiBoxTaskText, qidiBoxWarnings, QIDI_BOX_STEP_UNKNOWN, type QidiBoxStepText, type QidiBoxTask } from '../qidi/qidi-box-task'
 
@@ -101,6 +102,8 @@ export type BoxState = {
   spareSlots: number[]
   /** Spare slots that eject now: not moving, with no QIDI Box task and no tool change running. */
   spareEject: number[]
+  /** Valve Oil's Box dry (vo_box_dry), or null without it. */
+  dry: BoxDry | null
 }
 
 const slotList = (v: unknown): number[] | null => (Array.isArray(v) ? v.filter((n): n is number => Number.isInteger(n)) : null)
@@ -234,6 +237,7 @@ export function deriveBox(s: PrinterState, lists: Lists): BoxState {
     spoolRoll: roll ? { rolling: typeof roll.rolling === 'string' ? roll.rolling : null } : null,
     spareSlots,
     spareEject,
+    dry: boxDry(st),
   }
 }
 
@@ -478,6 +482,10 @@ export const boxCommands = {
   heatFor: (boxNumber: number, temp: number, hours: number) => gcode`BOX_START_DRYING BOX=${boxNumber} TEMP=${temp} TIME=${hours}`,
   // Ending the timer turns the heater off, so the target goes straight back on in the same script, with nothing between.
   clearTime: (boxNumber: number, heater: string, target: number) => `${gcode`BOX_STOP_DRYING BOX=${boxNumber}`}\n${heaterCommand(heater, target)}`,
+  // Valve Oil's Box dry (vo_box_dry). VO_BOX_DRY only asks for it: the touchscreen confirms it and runs its steps.
+  dry: (boxNumber: number) => gcode`VO_BOX_DRY BOX=${boxNumber}`,
+  dryCancel: () => 'VO_BOX_DRY_CANCEL',
+  dryDismiss: () => 'VO_BOX_DRY_DONE',
 }
 
 /** Names as one list in the language shown: "1A, 1B, and 1C". */

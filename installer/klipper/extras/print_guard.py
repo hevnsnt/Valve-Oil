@@ -97,7 +97,7 @@ import re
 PRINT_COMMANDS = ("SDCARD_PRINT_FILE", "SDCARD_POWER_OFF_CONTINUES_PINT_FILE",
                   "M24")
 COMMANDS = PRINT_COMMANDS + ("BOX_START_DRYING", "ENABLE_BOX_DRY",
-                              "VO_BED_DRY")
+                              "VO_BOX_DRY_SECURED", "VO_BED_DRY")
 # Klipper's commands that drop the loaded print before they load or reset one.
 FILE_LOADS = ("M23", "SDCARD_PRINT_FILE",
               "SDCARD_POWER_OFF_CONTINUES_PINT_FILE", "SDCARD_RESET_FILE")

@@ -399,5 +399,42 @@
     "gray": "Gris",
     "charcoal": "Carbón",
     "black": "Negro"
+  },
+  "dry": {
+    "button": "Secar filamento",
+    "button_title": "Seca el filamento de este Box. La pantalla de la impresora lo confirma y te guía en cada paso.",
+    "label": "Secando filamento",
+    "confirm": "Confirma en la pantalla de la impresora",
+    "plan": "Saca {{slots}} y luego seca a {{temp}} °C durante hasta {{hours}} h.",
+    "plan_no_temp": "Ninguno de estos filamentos tiene temperatura de secado en Box en la biblioteca de filamentos, así que la impresora lo rechazará.",
+    "unloading": "Descargando {{slot}} del cabezal",
+    "unloading_any": "Descargando el cabezal",
+    "ejecting": "Expulsando {{slot}}",
+    "ejecting_any": "Expulsando el filamento",
+    "secure": "Sujeta el extremo de cada filamento y luego confirma en la pantalla de la impresora",
+    "drying": "Secando a {{temp}} °C",
+    "drying_any": "Secando",
+    "dried": "{{time}} de secado",
+    "cap": "Hasta {{hours}} h",
+    "humidity_from": "Humedad {{now}}%, desde {{start}}%",
+    "humidity": "Humedad {{now}}%",
+    "ended": {
+      "humidity": "Secado terminado porque la humedad dejó de bajar",
+      "time": "Secado terminado al llegar a su tiempo máximo",
+      "heater": "Secado detenido porque se apagó el calentador del Box"
+    },
+    "finished": "Secado terminado",
+    "summary": "Secó {{time}}, humedad de {{start}}% a {{end}}%",
+    "summary_time": "Secó {{time}}",
+    "feed": "Vuelve a meter cada filamento en su ranura.",
+    "stopped": "Secado detenido",
+    "slot": {
+      "waiting": "En espera",
+      "unloading": "Descargando",
+      "ejecting": "Expulsando",
+      "ejected": "Expulsado",
+      "failed": "Falló",
+      "fed": "Dentro"
+    }
   }
 }

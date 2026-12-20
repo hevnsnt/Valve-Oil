@@ -399,5 +399,42 @@
     "gray": "Szürke",
     "charcoal": "Antracit",
     "black": "Fekete"
+  },
+  "dry": {
+    "button": "Szál szárítása",
+    "button_title": "Megszárítja ennek a Boxnak a szálait. A nyomtató kijelzőjén erősítheted meg, és ott vezet végig a lépéseken.",
+    "label": "Szál szárítása",
+    "confirm": "Erősítsd meg a nyomtató kijelzőjén",
+    "plan": "Kiveszi ezeket: {{slots}}, majd {{temp}} °C-on szárít legfeljebb {{hours}} óráig.",
+    "plan_no_temp": "Ezen filamentek egyikének sincs Box-szárítási hőmérséklete az anyagtárban, ezért a nyomtató elutasítja.",
+    "unloading": "{{slot}} visszahúzása a nyomtatófejből",
+    "unloading_any": "Visszahúzás a nyomtatófejből",
+    "ejecting": "{{slot}} kiadása",
+    "ejecting_any": "A filament kiadása",
+    "secure": "Rögzítsd minden filament végét, majd erősítsd meg a nyomtató kijelzőjén",
+    "drying": "Szárítás {{temp}} °C-on",
+    "drying_any": "Szárítás",
+    "dried": "{{time}} szárítva",
+    "cap": "Legfeljebb {{hours}} ó",
+    "humidity_from": "Páratartalom {{now}}%, kezdetben {{start}}%",
+    "humidity": "Páratartalom {{now}}%",
+    "ended": {
+      "humidity": "A szárítás kész, mert a páratartalom már nem csökken",
+      "time": "A szárítás az időkorlátnál véget ért",
+      "heater": "A szárítás leállt, mert a Box fűtőelemét kikapcsolták"
+    },
+    "finished": "A szárítás kész",
+    "summary": "{{time}} szárítás, a páratartalom {{start}}%-ról {{end}}%-ra változott",
+    "summary_time": "{{time}} szárítás",
+    "feed": "Told vissza minden filamentet a helyére.",
+    "stopped": "A szárítás leállt",
+    "slot": {
+      "waiting": "Várakozik",
+      "unloading": "Visszahúzás",
+      "ejecting": "Kiadás",
+      "ejected": "Kiadva",
+      "failed": "Sikertelen",
+      "fed": "Visszatéve"
+    }
   }
 }

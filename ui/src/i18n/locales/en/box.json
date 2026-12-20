@@ -399,5 +399,42 @@
     "gray": "Gray",
     "charcoal": "Charcoal",
     "black": "Black"
+  },
+  "dry": {
+    "button": "Dry filament",
+    "button_title": "Dries this Box's filament. The printer's screen confirms it and walks you through each step.",
+    "label": "Drying filament",
+    "confirm": "Confirm on the printer's screen",
+    "plan": "Takes out {{slots}}, then dries at {{temp}} °C for up to {{hours}} h.",
+    "plan_no_temp": "None of these filaments has a Box drying temperature in the filament library, so the printer will refuse it.",
+    "unloading": "Unloading {{slot}} from the toolhead",
+    "unloading_any": "Unloading the toolhead",
+    "ejecting": "Ejecting {{slot}}",
+    "ejecting_any": "Ejecting the filament",
+    "secure": "Secure each filament end, then confirm on the printer's screen",
+    "drying": "Drying at {{temp}} °C",
+    "drying_any": "Drying",
+    "dried": "{{time}} dried",
+    "cap": "Up to {{hours}} h",
+    "humidity_from": "Humidity {{now}}%, from {{start}}%",
+    "humidity": "Humidity {{now}}%",
+    "ended": {
+      "humidity": "Drying finished because the humidity stopped dropping",
+      "time": "Drying finished at its time limit",
+      "heater": "Drying stopped because the Box heater was turned off"
+    },
+    "finished": "Drying finished",
+    "summary": "Dried {{time}}, humidity {{start}}% to {{end}}%",
+    "summary_time": "Dried {{time}}",
+    "feed": "Push each filament back into its slot.",
+    "stopped": "Drying stopped",
+    "slot": {
+      "waiting": "Waiting",
+      "unloading": "Unloading",
+      "ejecting": "Ejecting",
+      "ejected": "Ejected",
+      "failed": "Failed",
+      "fed": "Back in"
+    }
   }
 }

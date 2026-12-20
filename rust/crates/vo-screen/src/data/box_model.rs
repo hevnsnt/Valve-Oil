@@ -1249,6 +1249,31 @@ pub mod cmd {
     pub fn clear_time(number: usize, heater: &str, target: f64) -> String {
         format!("BOX_STOP_DRYING BOX={number}\n{}", self::heater(heater, target))
     }
+
+    /// Dry filament: asks Valve Oil's `vo_box_dry` to dry Box `number`'s filament, which the touchscreen then confirms.
+    pub fn dry(number: usize) -> String {
+        format!("VO_BOX_DRY BOX={number}")
+    }
+
+    /// The dry's confirm: unload and eject the Box's slots.
+    pub fn dry_confirm() -> String {
+        "VO_BOX_DRY_CONFIRM".into()
+    }
+
+    /// The filament ends are secured: start drying.
+    pub fn dry_secured() -> String {
+        "VO_BOX_DRY_SECURED".into()
+    }
+
+    /// Ends the dry at any step, with the heat off.
+    pub fn dry_cancel() -> String {
+        "VO_BOX_DRY_CANCEL".into()
+    }
+
+    /// Dismisses a finished or failed dry.
+    pub fn dry_done() -> String {
+        "VO_BOX_DRY_DONE".into()
+    }
 }
 
 #[cfg(test)]
@@ -1688,6 +1713,16 @@ mod tests {
         assert_eq!(heating(warm.clone(), "BOX_LOAD", false), None);
         assert_eq!(heating(warm, "BOX_HEAT", true), None);
         assert_eq!(heating(json!({"target": 240.0}), "BOX_HEAT", false), None);
+    }
+
+    #[test]
+    fn dry_commands_match_box_dry() {
+        assert_eq!(cmd::dry(1), "VO_BOX_DRY BOX=1");
+        assert_eq!(cmd::dry(2), "VO_BOX_DRY BOX=2");
+        assert_eq!(cmd::dry_confirm(), "VO_BOX_DRY_CONFIRM");
+        assert_eq!(cmd::dry_secured(), "VO_BOX_DRY_SECURED");
+        assert_eq!(cmd::dry_cancel(), "VO_BOX_DRY_CANCEL");
+        assert_eq!(cmd::dry_done(), "VO_BOX_DRY_DONE");
     }
 
     #[test]

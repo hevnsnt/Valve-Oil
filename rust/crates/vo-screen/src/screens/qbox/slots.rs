@@ -117,14 +117,30 @@ fn top_row(ui: &mut Ui<Action>, r: Rect, s: &State, b: &BoxModel, unit: usize, s
         );
         right = br.x - GAP;
     }
-    if let Some(c) = climate {
+    let air = climate.map(|c| {
         let temp = c.temperature.map(|v| format!("{v:.0} °C"));
-        let text = match (c.humidity, &temp) {
+        match (c.humidity, &temp) {
             (Some(h), Some(t)) => format!("{h:.0}% · {t}"),
             (Some(h), None) => format!("{h:.0}%"),
             (None, Some(t)) => t.clone(),
             (None, None) => String::new(),
-        };
+        }
+    });
+    // Dry filament left of the heater, with only its icon when the Box's air wouldn't keep room for its words.
+    if crate::screens::box_dry::offered(s, b, unit) {
+        let air_w = air
+            .as_deref()
+            .filter(|a| !a.is_empty())
+            .map_or(0.0, |a| 17.0 + 6.0 + ui.measure(a, &TextStyle::new(15.0, REGULAR)) + GAP);
+        let (label, w) = crate::screens::box_dry::start_label(ui, right - x - air_w);
+        if w <= right - x {
+            let br = Rect::new(right - w, mid - 22.0, w, 44.0);
+            let action = Action::BoxDry(crate::screens::box_dry::Act::Start(unit));
+            widgets::button(ui, br, ButtonKind::Plain, label, action, b.ready);
+            right = br.x - GAP;
+        }
+    }
+    if let (Some(c), Some(text)) = (climate, air) {
         if !text.is_empty() {
             let (icon, color) = match c.humidity.map(humidity_level) {
                 Some(Humidity::Normal) => (Icon::Droplets, t.info),

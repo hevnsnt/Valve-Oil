@@ -397,5 +397,42 @@
     "gray": "灰色",
     "charcoal": "炭灰色",
     "black": "黑色"
+  },
+  "dry": {
+    "button": "烘干耗材",
+    "button_title": "烘干此 Box 的耗材。在打印机屏幕上确认，并按屏幕上的步骤操作。",
+    "label": "正在烘干耗材",
+    "confirm": "请在打印机屏幕上确认",
+    "plan": "先取出 {{slots}}，然后在 {{temp}} °C 下烘干，最长 {{hours}} 小时。",
+    "plan_no_temp": "耗材库中这些耗材都没有 Box 烘干温度，因此打印机会拒绝。",
+    "unloading": "正在从工具头卸载 {{slot}}",
+    "unloading_any": "正在从工具头卸载",
+    "ejecting": "正在弹出 {{slot}}",
+    "ejecting_any": "正在弹出耗材",
+    "secure": "固定每根耗材的末端，然后在打印机屏幕上确认",
+    "drying": "正在以 {{temp}} °C 烘干",
+    "drying_any": "正在烘干",
+    "dried": "已烘干 {{time}}",
+    "cap": "最长 {{hours}} 小时",
+    "humidity_from": "湿度 {{now}}%，开始时 {{start}}%",
+    "humidity": "湿度 {{now}}%",
+    "ended": {
+      "humidity": "湿度不再下降，烘干完成",
+      "time": "已达到时间上限，烘干完成",
+      "heater": "Box 加热器被关闭，烘干已停止"
+    },
+    "finished": "烘干完成",
+    "summary": "烘干 {{time}}，湿度从 {{start}}% 到 {{end}}%",
+    "summary_time": "烘干 {{time}}",
+    "feed": "将每根耗材推回其槽位。",
+    "stopped": "烘干已停止",
+    "slot": {
+      "waiting": "等待中",
+      "unloading": "卸载中",
+      "ejecting": "弹出中",
+      "ejected": "已弹出",
+      "failed": "失败",
+      "fed": "已放回"
+    }
   }
 }

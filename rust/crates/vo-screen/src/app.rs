@@ -7,6 +7,7 @@
 //! sample.
 
 mod bed_screws;
+mod box_dry;
 mod dry;
 mod pace;
 mod power_loss;
@@ -137,6 +138,8 @@ enum Req {
     Saver(saver::SaverReq),
     /// The probe Z offset notice's "I understand".
     ProbeNotice,
+    /// A Box dry's command.
+    BoxDry,
     /// The power-loss resume's recorded layer, for the newest job.
     RecordedLayer(String),
     /// The power-loss resume's Resume, for the job.
@@ -408,6 +411,7 @@ impl App {
             }
             self.print_tick(now);
             self.probe_notice_tick(now);
+            self.box_dry_tick(now);
             if self.trim_at.is_some_and(|at| now >= at) {
                 // A screen left behind, or every screen drawn once: what it ran no longer needs to stay mapped.
                 self.trim_at = None;
@@ -534,6 +538,7 @@ impl App {
             self.drag.and(self.drag_at),
             self.clock_frame_at,
             self.probe_notice_due(),
+            self.box_dry_due(),
             (self.warm.is_some() && !self.first_ready).then(Instant::now),
         ]
         .into_iter()
@@ -975,6 +980,7 @@ impl App {
             Action::Klipper(a) => self.klipper_act(a),
             Action::Settings(a) => self.settings_act(a),
             Action::ProbeNotice(a) => self.probe_notice_act(a),
+            Action::BoxDry(a) => self.box_dry_act(a),
             Action::PowerLoss(a) => self.power_loss_act(a),
         }
         self.spool_page_left();
@@ -1506,6 +1512,7 @@ impl App {
             Req::Print(why) => self.print_reply(why, None),
             Req::Move => self.move_done(),
             Req::ProbeNotice => self.probe_notice_answered(None),
+            Req::BoxDry => self.box_dry_answered(None),
             Req::RecordedLayer(job) => self.power_loss_layer(job, Some(&v)),
             Req::PowerLossResume(job) => self.power_loss_resumed(job, None),
             Req::PowerLossDiscard(job) => self.power_loss_discarded(job, Ok(&v)),
@@ -1632,6 +1639,7 @@ impl App {
                 self.note(format_args!("refused: {message}"));
                 self.probe_notice_answered(Some(message));
             }
+            Req::BoxDry => self.box_dry_answered(Some(message)),
             Req::Print(why) => {
                 self.note(format_args!("refused: {message}"));
                 self.print_reply(why, Some(message));

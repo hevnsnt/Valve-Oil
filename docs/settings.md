@@ -60,6 +60,9 @@ Valve Oil's earlier `TLTG_` command names, and the earlier `OPTIMIZED_` names of
 | [`VO_BOX_SLOT_JOG SLOT= DISTANCE=`](qidi-box.md#moving-a-slot-by-hand) | Moves a QIDI Box slot's filament in or out by a set distance. |
 | [`VO_BOX_SLOT_EJECT SLOT=`](qidi-box.md#ejecting-during-a-print) | Ejects a QIDI Box slot the running print doesn't use, while it prints. |
 | [`VO_BOX_HUMIDITY`](qidi-box.md#box-humidity) | Shows each QIDI Box's humidity and temperature, how long it has been at or above the warning level, and the humidity warning settings. |
+| [`VO_BOX_DRY BOX=`](qidi-box.md#drying-filament) | Asks to dry the filament of a QIDI Box. The touchscreen then confirms it and shows each step. Not during a print. |
+| [`VO_BOX_DRY_CONFIRM`, `VO_BOX_DRY_SECURED`](qidi-box.md#drying-filament) | Confirm a Box dry, which unloads and ejects the Box's slots, and start its heat once the filament ends are secured. The touchscreen sends them. |
+| [`VO_BOX_DRY_CANCEL`, `VO_BOX_DRY_DONE`](qidi-box.md#drying-filament) | Cancel a Box dry and turn its heat off, or dismiss one that has finished or stopped. |
 | [`M300 [S<Hz>] [P<ms>]`](tools.md#beeper-songs) | Plays a note on the beeper, as Marlin's `M300` does. `S0` rests. |
 | [`VO_LOAD_ALERT_TEST [TUNE=] [PART=call\|answer\|both]`](qidi-box.md#load-alert) | Plays a load alert tune on the beeper: the part played while waiting, the part played when the filament goes in, or both. |
 | [`VO_BOX_RFID_REPORT SLOT= [SECONDS=]`](qidi-box.md#spools-that-dont-read) | Reads the spool tag in a QIDI Box slot into a report you can share. Needs the Valve Oil Box firmware. |

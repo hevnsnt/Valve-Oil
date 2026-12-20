@@ -7,6 +7,7 @@ import { Spool } from '../Spool'
 import { fmtDuration } from '../../lib/format'
 import { externalIdle, QIDI_BOX_EXTERNAL_SLOT, slotStatus, useHeatLeft, type BoxState, type QidiBoxSlot } from '../../state/box'
 import { t, type MessageKey } from '../../i18n'
+import { BoxDryButton, BoxDryStrip } from './BoxDry'
 
 type Handlers = { selected: number | null; onSelect: (slot: number) => void; onTool: (tool: number, slot: number) => void; onHeater: (box: number) => void }
 
@@ -45,6 +46,7 @@ function BoxUnit({ box, unit, selected, onSelect, onTool, onHeater }: { box: Box
   return (
     <div className="grid min-w-0 content-start gap-2">
       <ClimateRow box={box} unit={unit} onHeater={onHeater} />
+      <BoxDryStrip box={box} unit={unit} />
       <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
         {slots.map((s) => (
           <SlotTile key={s.index} box={box} slot={s} selected={selected === s.index} onSelect={onSelect} onTool={onTool} />
@@ -117,7 +119,10 @@ function SlotTile({ box, slot, selected, onSelect, onTool }: { box: BoxState; sl
   )
 }
 
-/** A Box's header line: its name, temperature, and humidity, and its heater as a button that shows what it's doing. */
+/**
+ * A Box's header line: its name, temperature, and humidity, Dry filament where the Box can dry, and its heater as a
+ * button that shows what it's doing.
+ */
 function ClimateRow({ box, unit, onHeater }: { box: BoxState; unit: number; onHeater: (box: number) => void }) {
   const c = box.climates.find((x) => x.box === unit)
   const left = useHeatLeft(c)
@@ -142,6 +147,7 @@ function ClimateRow({ box, unit, onHeater }: { box: BoxState; unit: number; onHe
         </span>
       )}
       <span className="flex-1" />
+      <BoxDryButton box={box} unit={unit} />
       {c && (c.heater ? (
         <button className={`btn btn-sm shrink-0 ${c.target ? 'tool-on' : ''}`} onClick={() => onHeater(unit)} title={c.target ? t('box.units.heater_heating_title') : t('box.units.heater_off_title')}>
           <Flame size={14} /> {heaterText}

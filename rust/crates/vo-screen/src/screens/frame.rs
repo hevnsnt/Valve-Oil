@@ -38,6 +38,8 @@ pub struct Bar {
     pub back: Option<(String, Action)>,
     /// The screen draws its own title (tabs, or a back button and a title) in the area [`frame`] returns.
     pub own_title: bool,
+    /// A Box dry is drawn in place of the tab's screen, so the top bar has the name and status, not the tab's tabs.
+    pub covered: bool,
 }
 
 /// The top bar's title area, left of the clock, which a screen with its own title draws in.
@@ -144,7 +146,7 @@ pub fn frame(ui: &mut Ui<Action>, s: &State, look: &Look, view: &View, bar: &Bar
         }
         let style = TextStyle::new(18.0, BOLD);
         widgets::text_fit(ui, x, mid - lh(18.0) / 2.0, lh(18.0), title, style, ink, end - x);
-    } else if view.tab == Tab::Control {
+    } else if view.tab == Tab::Control && !bar.covered {
         super::control::title(ui, s, &view.control, title_x);
     } else if bar.own_title {
     } else if bar.status.is_empty() {

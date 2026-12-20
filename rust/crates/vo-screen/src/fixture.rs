@@ -40,7 +40,7 @@
 //! Spoolman settings in `spoolman_settings`.
 //!
 //! The probe Z offset notice shows from `status.vo_probe_offset_notice`, and `view.probe_notice` sets its
-//! acknowledgement (`"sending"`, or `{"error": "..."}` for a refusal).
+//! acknowledgement (`"sending"`, or `{"error": "..."}` for a refusal). A Box dry shows from `status.vo_box_dry`.
 //!
 //! `view` may also hold Settings' `pane` (`screen`, `updates`, `network`, `printer`, `about`), Printer's Timelapse page
 //! (`timelapse`: `{"group": "parking", "top": 2}`), Settings → Screen's scroll position (`screen`: `{"scroll": 40}`),
@@ -213,7 +213,24 @@ pub fn from_value(v: &Value, dir: &Path) -> (State, View) {
             None => crate::screens::probe_notice::Ack::Idle,
         },
     };
-    (s, View { tab, dialog, files, setup, print, qbox, control, preheat, dry, settings, standby, toast, probe_notice })
+    let box_dry = Default::default();
+    let view = View {
+        tab,
+        dialog,
+        files,
+        setup,
+        print,
+        qbox,
+        control,
+        preheat,
+        dry,
+        settings,
+        standby,
+        toast,
+        probe_notice,
+        box_dry,
+    };
+    (s, view)
 }
 
 /// Files and the print setup: `files` holds the folder as `server.files.get_directory` answers (with its `path`)

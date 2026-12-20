@@ -397,5 +397,42 @@
     "gray": "グレー",
     "charcoal": "チャコール",
     "black": "黒"
+  },
+  "dry": {
+    "button": "フィラメントを乾燥",
+    "button_title": "この Box のフィラメントを乾燥します。プリンターの画面で確認し、各手順もそこで案内されます。",
+    "label": "フィラメントを乾燥中",
+    "confirm": "プリンターの画面で確認してください",
+    "plan": "{{slots}} を取り出してから、{{temp}} °C で最大 {{hours}}時間乾燥します。",
+    "plan_no_temp": "フィラメントライブラリにこれらのフィラメントの Box 乾燥温度がないため、プリンターは拒否します。",
+    "unloading": "{{slot}}をツールヘッドからアンロード中",
+    "unloading_any": "ツールヘッドからアンロード中",
+    "ejecting": "{{slot}}を排出中",
+    "ejecting_any": "フィラメントを排出中",
+    "secure": "各フィラメントの端を固定してから、プリンターの画面で確認してください",
+    "drying": "{{temp}} °C で乾燥中",
+    "drying_any": "乾燥中",
+    "dried": "乾燥 {{time}}",
+    "cap": "最大 {{hours}}時間",
+    "humidity_from": "湿度 {{now}}%（開始時 {{start}}%）",
+    "humidity": "湿度 {{now}}%",
+    "ended": {
+      "humidity": "湿度が下がらなくなったため乾燥が完了しました",
+      "time": "時間の上限に達したため乾燥が完了しました",
+      "heater": "Box のヒーターがオフにされたため乾燥が停止しました"
+    },
+    "finished": "乾燥完了",
+    "summary": "乾燥 {{time}}、湿度 {{start}}% から {{end}}%",
+    "summary_time": "乾燥 {{time}}",
+    "feed": "各フィラメントを元のスロットに戻してください。",
+    "stopped": "乾燥停止",
+    "slot": {
+      "waiting": "待機中",
+      "unloading": "アンロード中",
+      "ejecting": "排出中",
+      "ejected": "排出済み",
+      "failed": "失敗",
+      "fed": "戻し済み"
+    }
   }
 }

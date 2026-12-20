@@ -91,6 +91,10 @@ Between prints, **Dry** under Preheat on Home [dries spools on the bed](tools.md
 
 While the bed dries, Home shows the temperature, the time left, and **Stop** in place of the last print. Dry, Preheat, print starts, and Control's **Move** are hidden until it ends. Valve Oil UI's Home does the same, and a dry started from either shows on both.
 
+## Drying a Box's filament
+
+Between prints, **Dry filament** on the **Box** tab [dries the Box's spools](qidi-box.md#drying-filament) with its heater. Confirm on the screen, and the Box takes out each slot's filament. Secure each filament end so its spool can't unwind, then tap **Secured, start drying**. The screen shows the temperature, the time dried, and the humidity until the dry ends. Then it lists the slots to feed back in and ticks each one the Box takes. **Cancel** stops the dry at any step. A dry started from Valve Oil UI is confirmed and runs here too.
+
 ## Tuning a print
 
 During a print, **Tune** sets the speed, flow, pressure advance, Z offset, and fans, as Valve Oil UI's **Tune** does. **Z step** under Z offset sets how far each tap moves it. Pressure advance changes by 0.001 a tap. If your filament profile in the slicer sets pressure advance, the print sets it again from the G-code, so turn it off there to tune it from the printer.

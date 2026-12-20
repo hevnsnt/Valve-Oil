@@ -125,6 +125,8 @@ const SUBSCRIBE: &[&str] = &[
     // Settings → Printer's bed mesh area and probe points; it changes only when Klipper starts.
     super::mesh_grid::OBJECT,
     super::bed_dry::OBJECT,
+    // A Box dry's steps, which the touchscreen runs; it changes each second only while the Box dries.
+    super::box_dry::OBJECT,
     super::lights::CASELIGHT_PIN,
     super::control::POLAR_COOLER,
     super::lights::LIGHT_MACRO,
@@ -174,7 +176,7 @@ const BOX_EXTRAS_FIELDS: &[&str] = &["box_button_state", "b_endstop_state", "is_
 /// What a heater the screen draws reads, and all a Box heater is read for (its power isn't shown).
 const HEATER_FIELDS: &[&str] = &["temperature", "target"];
 /// Objects subscribed while the screen sleeps, whatever it shows: what wakes it (a pause, the probe Z offset notice,
-/// Klipper's by-hand bed screws helper),
+/// Klipper's by-hand bed screws helper, a Box dry waiting to be confirmed),
 /// what standby acts on (the lights, the print's file), and what the Clock and the charts read.
 const ASLEEP: &[(&str, Option<&[&str]>)] = &[
     ("webhooks", None),
@@ -189,6 +191,7 @@ const ASLEEP: &[(&str, Option<&[&str]>)] = &[
     ("display_status", Some(&["progress"])),
     ("vo_load_alert", Some(&["pause"])),
     ("bed_screws", Some(&["is_active"])),
+    (super::box_dry::OBJECT, Some(&["state"])),
 ];
 /// Configuration sections kept from `configfile.settings`: heater limits, the bed's size, and its screws.
 const SETTINGS: &[&str] = &[

@@ -119,13 +119,16 @@ class BoxHeat:
         self.ends[box] = (now + seconds, time.time() + seconds)
         self._publish()
         self.reactor.update_timer(self.timer, now + CHECK_TIME)
-        logging.info("vo_box_heat: Box %d heats to %.0f C for %d hours",
+        logging.info("vo_box_heat: Box %d heats to %.0f C for %g hours",
                      box, temp, hours)
 
     cmd_stop_help = "Turn a QIDI Box's heat off"
 
     def cmd_stop(self, gcmd):
-        box = self._box(gcmd)
+        self.stop(self._box(gcmd))
+
+    def stop(self, box):
+        """Turns a Box's heat off and ends its time (vo_box_dry calls it)."""
         self.printer.lookup_object("heaters").set_temperature(
             self.heaters[box - 1], 0.)
         self.kept.pop(box, None)

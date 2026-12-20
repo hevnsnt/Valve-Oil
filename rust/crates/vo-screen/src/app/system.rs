@@ -522,8 +522,8 @@ impl App {
         }
 
         // Standby: after the sleep time without a touch while Klipper is ready and Moonraker is connected, between
-        // prints unless `sleep_during_print` is on. A paused print, the probe Z offset notice and a calibration
-        // started on the panel keep it awake even after switching tabs.
+        // prints unless `sleep_during_print` is on. A paused print, the probe Z offset notice, a Box dry waiting to be
+        // confirmed, and a calibration started on the panel keep it awake even after switching tabs.
         let print_paused = self.print_paused();
         let print_running = self.print_running();
         if print_running && !self.sys.was_printing {
@@ -538,6 +538,7 @@ impl App {
             print_running,
             self.state.system.prefs.sleep_during_print,
         ) && !self.probe_notice_shown()
+            && !self.box_dry_waiting()
             && !self.view.settings.calibration.active()
             && !self.bed_screws_awake();
         if !can_sleep {
@@ -545,7 +546,10 @@ impl App {
         }
         if self.view.standby
             && (!can_sleep || minutes == 0)
-            && (!self.sys.held_standby || self.probe_notice_shown() || self.bed_screws_awake())
+            && (!self.sys.held_standby
+                || self.probe_notice_shown()
+                || self.bed_screws_awake()
+                || self.box_dry_waiting())
         {
             self.view.standby = false;
             self.sys.caselight_sleep_pending = false;

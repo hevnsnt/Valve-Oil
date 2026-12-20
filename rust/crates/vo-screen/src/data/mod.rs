@@ -2,6 +2,7 @@
 //! status service, and files on the printer (thumbnails, QIDI's filament list).
 
 pub mod bed_dry;
+pub mod box_dry;
 pub mod box_model;
 pub mod commands;
 pub mod control;
